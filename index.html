@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام خدمات العملاء شركة المحيسني القابضة</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>نظام خدمات العملاء شركة المحيسني القابضة</h1>
+                <p>مرحباً بك في نظام إدارة خدمة العملاء</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="username">اسم المستخدم</label>
+                    <input type="text" id="username" class="form-control" placeholder="أدخل اسم المستخدم" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">كلمة المرور</label>
+                    <input type="password" id="password" class="form-control" placeholder="أدخل كلمة المرور" required>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full-width">تسجيل الدخول</button>
+            </form>
+        </div>
+        <div class="login-footer">
+            <small>by: Mansour Asad</small>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>نظام خدمات العملاء شركة المحيسني القابضة</h1>
+                <span class="system-version">v3.0 Enterprise</span>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span class="user-name" id="currentUserName"></span>
+                    <span class="user-role" id="currentUserRole"></span>
+                </div>
+                <button class="btn btn--outline btn--sm" id="logoutBtn">تسجيل الخروج</button>
+            </div>
+        </header>
+
+        <!-- Emergency Alerts -->
+        <div id="emergencyAlerts" class="emergency-alerts-container hidden">
+            <div class="emergency-alert">
+                <span class="alert-icon">⚠️</span>
+                <span class="alert-text" id="emergencyAlertText"></span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <button class="nav-btn active" data-tab="dashboard">لوحة التحكم</button>
+            <button class="nav-btn" data-tab="requests">إدارة الطلبات</button>
+            <button class="nav-btn admin-only" data-tab="users">إدارة المستخدمين</button>
+            <button class="nav-btn admin-only" data-tab="departments">إدارة الأقسام</button>
+            <button class="nav-btn admin-only" data-tab="settings">الإعدادات</button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content active">
+            <!-- Personal Statistics for Staff -->
+            <div class="personal-stats-container" id="personalStats">
+                <h2>إحصائياتي الشخصية</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="myAssignedRequests">0</div>
+                            <div class="stat-label">طلباتي المسندة</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="mySolvedRequests">0</div>
+                            <div class="stat-label">طلباتي المحلولة</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="myPendingRequests">0</div>
+                            <div class="stat-label">طلبات معلقة</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="myPerformanceRate">0%</div>
+                            <div class="stat-label">معدل الأداء</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Statistics for Managers -->
+            <div class="overall-stats-container" id="overallStats">
+                <h2>الإحصائيات العامة</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalRequests">0</div>
+                            <div class="stat-label">إجمالي الطلبات</div>
+                        </div>
+                    </div>
+                    <div class="stat-card urgent">
+                        <div class="stat-icon">🚨</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="urgentRequests">0</div>
+                            <div class="stat-label">طلبات طوارئ</div>
+                        </div>
+                    </div>
+                    <div class="stat-card complaint">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="complaintRequests">0</div>
+                            <div class="stat-label">الشكاوى</div>
+                        </div>
+                    </div>
+                    <div class="stat-card inquiry">
+                        <div class="stat-icon">❓</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="inquiryRequests">0</div>
+                            <div class="stat-label">الاستفسارات</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Controls -->
+            <div class="chart-controls">
+                <div class="control-group">
+                    <label>فترة البيانات:</label>
+                    <select id="chartTimeFilter" class="form-control">
+                        <option value="24h">آخر 24 ساعة</option>
+                        <option value="7d">آخر أسبوع</option>
+                        <option value="30d">آخر شهر</option>
+                        <option value="custom">تحديد مخصص</option>
+                    </select>
+                </div>
+                <div class="control-group custom-date hidden" id="customDateRange">
+                    <label>من:</label>
+                    <input type="date" id="dateFrom" class="form-control">
+                    <label>إلى:</label>
+                    <input type="date" id="dateTo" class="form-control">
+                </div>
+                <button class="btn btn--outline" id="exportExcelBtn">تصدير إكسل</button>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="requestsChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-wrapper personal-chart" id="personalChart">
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="personalPerformanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Requests Tab -->
+        <div id="requestsTab" class="tab-content">
+            <!-- New Request Form -->
+            <div class="card form-container">
+                <div class="card__header">
+                    <h2>إضافة طلب جديد</h2>
+                </div>
+                <div class="card__body">
+                    <form id="requestForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="customerMobile">رقم الجوال *</label>
+                                <input type="tel" id="customerMobile" class="form-control" placeholder="05xxxxxxxx" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="customerName">اسم الشخص *</label>
+                                <input type="text" id="customerName" class="form-control" placeholder="أدخل اسم الشخص" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="businessName">اسم العمل *</label>
+                                <input type="text" id="businessName" class="form-control" placeholder="أدخل اسم العمل" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="customerLocation">الموقع *</label>
+                                <input type="text" id="customerLocation" class="form-control" placeholder="أدخل الموقع" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="requestType">نوع الطلب *</label>
+                                <select id="requestType" class="form-control" required>
+                                    <option value="">اختر نوع الطلب</option>
+                                    <option value="emergency">طوارئ</option>
+                                    <option value="complaint">شكوى</option>
+                                    <option value="request">طلب</option>
+                                    <option value="inquiry">استفسار</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="priority">الأولوية *</label>
+                                <select id="priority" class="form-control" required>
+                                    <option value="high">عالية</option>
+                                    <option value="medium">متوسطة</option>
+                                    <option value="low">منخفضة</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="description">الوصف *</label>
+                            <textarea id="description" class="form-control" rows="4" placeholder="اكتب تفاصيل الطلب..." required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">إضافة الطلب</button>
+                            <button type="button" class="btn btn--secondary" id="resetForm">مسح النموذج</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="card search-container">
+                <div class="card__header">
+                    <h2>البحث والتصفية</h2>
+                </div>
+                <div class="card__body">
+                    <div class="search-controls">
+                        <div class="search-group">
+                            <label class="form-label">البحث بـ:</label>
+                            <select id="searchType" class="form-control">
+                                <option value="requestNumber">رقم الطلب</option>
+                                <option value="mobile">رقم الجوال</option>
+                                <option value="name">اسم الشخص</option>
+                            </select>
+                        </div>
+                        <div class="search-group">
+                            <input type="text" id="searchInput" class="form-control" placeholder="أدخل كلمة البحث...">
+                        </div>
+                        <div class="search-group">
+                            <select id="filterType" class="form-control">
+                                <option value="all">جميع الطلبات</option>
+                                <option value="emergency">طوارئ</option>
+                                <option value="complaint">شكاوى</option>
+                                <option value="request">طلبات</option>
+                                <option value="inquiry">استفسارات</option>
+                            </select>
+                        </div>
+                        <button class="btn btn--primary" id="searchBtn">بحث</button>
+                        <button class="btn btn--secondary" id="clearSearch">مسح</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Requests List -->
+            <div class="card requests-list-container">
+                <div class="card__header">
+                    <h2>قائمة الطلبات</h2>
+                    <div class="header-actions">
+                        <button class="btn btn--outline" id="exportRequestsBtn">تصدير</button>
+                        <button class="btn btn--outline" id="printRequestsBtn">طباعة</button>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table id="requestsTable">
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>اسم الشخص</th>
+                                    <th>رقم الجوال</th>
+                                    <th>النوع</th>
+                                    <th>الأولوية</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="noRequestsMessage" class="no-data-message hidden">
+                        <p>لا توجد طلبات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Management Tab -->
+        <div id="usersTab" class="tab-content">
+            <div class="users-header">
+                <h2>إدارة المستخدمين</h2>
+                <button class="btn btn--primary" id="addUserBtn">إضافة مستخدم جديد</button>
+            </div>
+            
+            <div class="card users-list-container">
+                <div class="card__body">
+                    <div class="table-container">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم المستخدم</th>
+                                    <th>الاسم الكامل</th>
+                                    <th>الدور</th>
+                                    <th>الأقسام</th>
+                                    <th>آخر نشاط</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Departments Tab -->
+        <div id="departmentsTab" class="tab-content">
+            <div class="departments-header">
+                <h2>إدارة الأقسام</h2>
+                <button class="btn btn--primary" id="addDepartmentBtn">إضافة قسم جديد</button>
+            </div>
+            
+            <div class="departments-grid" id="departmentsGrid">
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="tab-content">
+            <div class="settings-container">
+                <h2>إعدادات النظام</h2>
+                
+                <!-- Delay Settings -->
+                <div class="card settings-card">
+                    <div class="card__header">
+                        <h3>إعدادات تنبيهات التأخير</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="delay-settings" id="delaySettings">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Permission Settings -->
+                <div class="card settings-card">
+                    <div class="card__header">
+                        <h3>إعدادات الصلاحيات</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="permission-settings" id="permissionSettings">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مستخدم جديد</h3>
+                <button class="modal-close" id="closeAddUserModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">اسم المستخدم *</label>
+                            <input type="text" id="newUsername" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">كلمة المرور *</label>
+                            <input type="password" id="newPassword" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">الاسم الكامل *</label>
+                            <input type="text" id="newFullName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الدور *</label>
+                            <select id="newUserRole" class="form-control" required>
+                                <option value="">اختر الدور</option>
+                                <option value="manager">مسؤول</option>
+                                <option value="admin">مدير نظام</option>
+                                <option value="supervisor">مشرف فريق</option>
+                                <option value="employee">موظف</option>
+                                <option value="agent">خدمة عملاء</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الأقسام</label>
+                        <div class="departments-selection" id="departmentsSelection">
+                        </div>
+                        <button type="button" class="btn btn--outline btn--sm" id="addDepartmentToUser">إضافة قسم</button>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">حفظ المستخدم</button>
+                        <button type="button" class="btn btn--secondary" id="cancelAddUser">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Details Modal -->
+    <div id="requestModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="requestModalTitle">تفاصيل الطلب</h3>
+                <button class="modal-close" id="closeRequestModal">&times;</button>
+            </div>
+            <div class="modal-body" id="requestModalBody">
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Timer Modal -->
+    <div id="emergencyTimerModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>طلب طوارئ</h3>
+                <div class="emergency-timer" id="emergencyTimer">00:00:00</div>
+            </div>
+            <div class="modal-body" id="emergencyModalBody">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--primary" id="resolveEmergency">حل الطلب</button>
+                <button class="btn btn--secondary" id="closeEmergencyModal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
